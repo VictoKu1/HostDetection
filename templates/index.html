@@ -24,6 +24,21 @@
             </div>
             <div class="card-body">
                 <p class="card-text">Record 1 minute of network traffic in promiscuous mode</p>
+                
+                <!-- Interface selection -->
+                <div class="mb-3">
+                    <label for="interfaceSelect" class="form-label">Network Interface:</label>
+                    <div class="input-group">
+                        <select id="interfaceSelect" class="form-select">
+                            <option value="">Auto-detect (default)</option>
+                        </select>
+                        <button id="refreshInterfacesBtn" class="btn btn-outline-secondary" type="button">
+                            <i class="fas fa-refresh"></i>
+                        </button>
+                    </div>
+                    <small class="form-text text-muted">Select your network interface or leave as auto-detect</small>
+                </div>
+                
                 <button id="startCaptureBtn" class="btn btn-success btn-lg w-100">
                     <i class="fas fa-play me-2"></i>Start Capture
                 </button>
@@ -52,6 +67,28 @@
             </div>
             <div class="card-body">
                 <p class="card-text">Analyze captured traffic and detect all hosts</p>
+                
+                <!-- PCAP file selection -->
+                <div class="mb-3">
+                    <label for="pcapSelect" class="form-label">Analyze PCAP:</label>
+                    <select id="pcapSelect" class="form-select">
+                        <option value="latest_capture.pcap">Latest capture</option>
+                    </select>
+                    <small class="form-text text-muted">Select which PCAP file to analyze</small>
+                </div>
+
+                <!-- Upload PCAP -->
+                <div class="mb-3">
+                    <label for="pcapUpload" class="form-label">Import PCAP file:</label>
+                    <div class="input-group">
+                        <input type="file" id="pcapUpload" accept=".pcap" class="form-control" />
+                        <button id="uploadPcapBtn" class="btn btn-outline-secondary" type="button">
+                            <i class="fas fa-upload me-1"></i>Upload
+                        </button>
+                    </div>
+                    <small class="form-text text-muted">The file will be saved to records/ and analyzed</small>
+                </div>
+                
                 <button id="detectHostsBtn" class="btn btn-info btn-lg w-100">
                     <i class="fas fa-search-plus me-2"></i>Detect Hosts
                 </button>
@@ -82,8 +119,27 @@
     </div>
 </div>
 
+<!-- PCAP File Management Section -->
+<div id="pcapFilesSection" class="row mt-4" style="display:none;">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-archive me-2"></i>PCAP Files
+                </h5>
+                <button id="refreshPcapsBtn" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-refresh me-1"></i>Refresh
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="pcapFilesContainer"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Quick Results Section -->
-<div class="row mt-4">
+<div id="quickResultsSection" class="row mt-4" style="display:none;">
     <div class="col-12">
         <div class="card">
             <div class="card-header">
@@ -92,12 +148,7 @@
                 </h5>
             </div>
             <div class="card-body">
-                <div id="quickResults">
-                    <p class="text-muted text-center">
-                        <i class="fas fa-info-circle me-2"></i>
-                        No results yet. Start by capturing network traffic.
-                    </p>
-                </div>
+                <div id="quickResults"></div>
             </div>
         </div>
     </div>
@@ -112,6 +163,10 @@
 $(document).ready(function() {
     let captureInterval;
     
+    // Load interfaces and PCAP files on page load
+    loadInterfaces();
+    loadPcapFiles();
+    
     // Start capture button click
     $('#startCaptureBtn').click(function() {
         startCapture();
@@ -122,16 +177,173 @@ $(document).ready(function() {
         detectHosts();
     });
     
+    // Refresh interfaces button click
+    $('#refreshInterfacesBtn').click(function() {
+        loadInterfaces();
+    });
+    
+    // Refresh PCAP files button click
+    $('#refreshPcapsBtn').click(function() {
+        loadPcapFiles();
+    });
+
+    // Upload PCAP button click
+    $('#uploadPcapBtn').click(function() {
+        const input = document.getElementById('pcapUpload');
+        if (!input.files || !input.files[0]) {
+            showAlert('warning', 'Please select a .pcap file to upload');
+            return;
+        }
+        const file = input.files[0];
+        if (!file.name.toLowerCase().endsWith('.pcap')) {
+            showAlert('warning', 'Only .pcap files are supported');
+            return;
+        }
+        const formData = new FormData();
+        formData.append('file', file);
+        $('#uploadPcapBtn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i>Uploading...');
+        $.ajax({
+            url: '/api/upload_pcap',
+            method: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                if (response.success) {
+                    showAlert('success', response.message);
+                    // Refresh list, select uploaded file, and analyze it
+                    loadPcapFiles();
+                    $('#pcapSelect').val(response.filename);
+                    analyzePcap(response.filename);
+                    // Clear file input
+                    $('#pcapUpload').val('');
+                } else {
+                    showAlert('danger', response.message);
+                }
+            },
+            error: function() {
+                showAlert('danger', 'Failed to upload PCAP file');
+            },
+            complete: function() {
+                $('#uploadPcapBtn').prop('disabled', false).html('<i class="fas fa-upload me-1"></i>Upload');
+            }
+        });
+    });
+    
+    function loadInterfaces() {
+        $('#refreshInterfacesBtn').prop('disabled', true);
+        $('#refreshInterfacesBtn').html('<i class="fas fa-spinner fa-spin"></i>');
+        
+        $.ajax({
+            url: '/api/list_interfaces',
+            method: 'GET',
+            success: function(response) {
+                if (response.success) {
+                    populateInterfaceDropdown(response.interfaces);
+                    showAlert('info', response.message);
+                } else {
+                    showAlert('warning', 'Could not load interfaces: ' + response.message);
+                }
+            },
+            error: function() {
+                showAlert('warning', 'Failed to load network interfaces');
+            },
+            complete: function() {
+                $('#refreshInterfacesBtn').prop('disabled', false);
+                $('#refreshInterfacesBtn').html('<i class="fas fa-refresh"></i>');
+            }
+        });
+    }
+        // Global wrappers to support any inline onclick usage and ensure availability
+        function analyzePcap(filename) {
+            if (window && typeof window.analyzePcap === 'function' && window.analyzePcap !== analyzePcap) {
+                return window.analyzePcap(filename);
+            }
+            // Fallback: set dropdown and simulate detection click
+            try {
+                const sel = document.getElementById('pcapSelect');
+                if (sel) sel.value = filename;
+                // Trigger detection via fetch
+                fetch('/api/detect_hosts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pcap_file: filename })
+                }).then(() => { /* no-op */ });
+            } catch (_) {}
+        }
+
+        function downloadPcap(filename) {
+            if (window && typeof window.downloadPcap === 'function' && window.downloadPcap !== downloadPcap) {
+                return window.downloadPcap(filename);
+            }
+            try {
+                const encoded = encodeURIComponent(filename);
+                window.open(`/api/download_pcap/${encoded}`, '_blank');
+            } catch (_) {}
+        }
+
+        function deletePcap(filename) {
+            if (window && typeof window.deletePcap === 'function' && window.deletePcap !== deletePcap) {
+                return window.deletePcap(filename);
+            }
+            if (!confirm(`Are you sure you want to delete ${filename}?`)) return;
+            try {
+                fetch('/api/delete_pcap', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filename })
+                }).then(() => {
+                    // Try to refresh list if function exists, else reload page
+                    if (typeof window.loadPcapFiles === 'function') {
+                        window.loadPcapFiles();
+                    } else {
+                        window.location.reload();
+                    }
+                });
+            } catch (_) {}
+        }
+    
+    function populateInterfaceDropdown(interfaces) {
+        const select = $('#interfaceSelect');
+        select.empty();
+        select.append('<option value="">Auto-detect (default)</option>');
+        
+        interfaces.forEach(function(iface) {
+            const label = iface.has_ip ? 
+                `${iface.name} (${iface.ip_addresses.join(', ')})` : 
+                `${iface.name} (no IP)`;
+            
+            const option = $('<option></option>')
+                .attr('value', iface.name)
+                .text(label);
+            
+            if (iface.has_ip) {
+                option.addClass('text-success');
+            } else {
+                option.addClass('text-muted');
+            }
+            
+            select.append(option);
+        });
+    }
+    
     function startCapture() {
         $('#startCaptureBtn').prop('disabled', true);
         $('#captureProgress').show();
         
+        const selectedInterface = $('#interfaceSelect').val();
+        const requestData = selectedInterface ? { interface: selectedInterface } : {};
+        
         $.ajax({
             url: '/api/start_capture',
             method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(requestData),
             success: function(response) {
                 if (response.success) {
-                    showAlert('success', response.message);
+                    const interfaceMsg = selectedInterface ? 
+                        ` on interface ${selectedInterface}` : ' with auto-detected interface';
+                    showAlert('success', response.message + interfaceMsg);
                     // Start monitoring capture progress
                     captureInterval = setInterval(checkCaptureStatus, 1000);
                 } else {
@@ -159,6 +371,8 @@ $(document).ready(function() {
                     clearInterval(captureInterval);
                     resetCaptureUI();
                     showAlert('success', status.message);
+                    // Refresh PCAP files list after capture completes
+                    loadPcapFiles();
                 }
             }
         });
@@ -170,13 +384,111 @@ $(document).ready(function() {
         $('#progressBar').css('width', '0%').text('0%');
     }
     
+    function loadPcapFiles() {
+        $('#refreshPcapsBtn').prop('disabled', true);
+        $('#refreshPcapsBtn').html('<i class="fas fa-spinner fa-spin me-1"></i>Loading...');
+        
+        $.ajax({
+            url: '/api/list_pcaps',
+            method: 'GET',
+            success: function(response) {
+                if (response.success) {
+                    if (response.pcap_files && response.pcap_files.length > 0) {
+                        // Show section and render list
+                        $('#pcapFilesSection').show();
+                        displayPcapFiles(response.pcap_files);
+                    } else {
+                        // Hide section when empty
+                        $('#pcapFilesSection').hide();
+                        $('#pcapFilesContainer').empty();
+                    }
+                    updatePcapSelect(response.pcap_files || []);
+                } else {
+                    $('#pcapFilesSection').hide();
+                    $('#pcapFilesContainer').empty();
+                }
+            },
+            error: function() {
+                $('#pcapFilesSection').hide();
+                $('#pcapFilesContainer').empty();
+            },
+            complete: function() {
+                $('#refreshPcapsBtn').prop('disabled', false);
+                $('#refreshPcapsBtn').html('<i class="fas fa-refresh me-1"></i>Refresh');
+            }
+        });
+    }
+    
+    function displayPcapFiles(pcapFiles) {
+        if (!pcapFiles || pcapFiles.length === 0) {
+            $('#pcapFilesSection').hide();
+            $('#pcapFilesContainer').empty();
+            return;
+        }
+        
+        let html = '<div class="table-responsive">';
+        html += '<table class="table table-hover pcap-table">';
+        html += '<thead class="table-dark"><tr>';
+        html += '<th>Filename</th>';
+        html += '<th>Size</th>';
+        html += '<th>Packets</th>';
+        html += '<th>Created</th>';
+        html += '<th>Actions</th>';
+        html += '</tr></thead><tbody>';
+        
+        pcapFiles.forEach(function(file) {
+            const rowClass = file.is_newest ? 'table-primary' : '';
+            
+            html += `<tr class="${rowClass}">`;
+            html += `<td class="pcap-filename pcap-select" data-filename="${file.filename}" style="cursor: pointer;">`;
+            html += `${file.filename} ${file.is_newest ? '<span class="badge bg-primary ms-1">New</span>' : ''}</td>`;
+            html += `<td>${file.size_mb} MB</td>`;
+            html += `<td>${file.packet_count}</td>`;
+            html += `<td>${file.created}</td>`;
+            html += `<td>`;
+        html += `<div class="btn-group btn-group-sm" role="group">`;
+            {
+                html += `<button class="btn btn-outline-danger btn-delete" data-filename="${file.filename}" title="Delete">`;
+                html += `<i class="fas fa-trash"></i></button>`;
+            }
+            html += `</div></td></tr>`;
+        });
+        
+        html += '</tbody></table></div>';
+        $('#pcapFilesContainer').html(html);
+    }
+    
+    function updatePcapSelect(pcapFiles) {
+        const select = $('#pcapSelect');
+        const currentValue = select.val();
+        select.empty();
+        
+        pcapFiles.forEach(function(file) {
+            const label = file.filename + (file.is_newest ? ' (New)' : '');
+            const option = $('<option></option>')
+                .attr('value', file.filename)
+                .text(label);
+            select.append(option);
+        });
+        
+        // Try to restore previous selection
+        if (currentValue && select.find(`option[value="${currentValue}"]`).length) {
+            select.val(currentValue);
+        }
+    }
+    
     function detectHosts() {
         $('#detectHostsBtn').prop('disabled', true);
         $('#detectHostsBtn').html('<i class="fas fa-spinner fa-spin me-2"></i>Detecting...');
         
+        const selectedPcap = $('#pcapSelect').val();
+        const requestData = selectedPcap ? { pcap_file: selectedPcap } : {};
+        
         $.ajax({
             url: '/api/detect_hosts',
             method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(requestData),
             success: function(response) {
                 if (response.success) {
                     showAlert('success', response.message);
@@ -200,11 +512,13 @@ $(document).ready(function() {
     }
     
     function displayQuickResults(data) {
-        if (data.hosts.length === 0) {
-            $('#quickResults').html('<p class="text-muted text-center">No hosts detected</p>');
+        if (!data || !data.hosts || data.hosts.length === 0) {
+            $('#quickResultsSection').hide();
+            $('#quickResults').empty();
             return;
         }
         
+        $('#quickResultsSection').show();
         let html = '<div class="row">';
         data.hosts.slice(0, 6).forEach(function(host, index) {
             html += '<div class="col-md-4 mb-3">';
@@ -225,6 +539,42 @@ $(document).ready(function() {
         }
         
         $('#quickResults').html(html);
+        $('#quickResultsSection').show();
+    }
+    
+    function analyzePcap(filename) {
+        $('#pcapSelect').val(filename);
+        detectHosts();
+        highlightSelectedPcap(filename);
+    }
+    
+    function downloadPcap(filename) {
+        const encoded = encodeURIComponent(filename);
+        window.open(`/api/download_pcap/${encoded}`, '_blank');
+    }
+    
+    function deletePcap(filename) {
+        if (!confirm(`Are you sure you want to delete ${filename}?`)) {
+            return;
+        }
+        
+        $.ajax({
+            url: '/api/delete_pcap',
+            method: 'DELETE',
+            contentType: 'application/json',
+            data: JSON.stringify({ filename: filename }),
+            success: function(response) {
+                if (response.success) {
+                    showAlert('success', response.message);
+                    loadPcapFiles(); // Refresh the list
+                } else {
+                    showAlert('danger', response.message);
+                }
+            },
+            error: function() {
+                showAlert('danger', 'Failed to delete PCAP file');
+            }
+        });
     }
     
     function showAlert(type, message) {
@@ -240,6 +590,42 @@ $(document).ready(function() {
         setTimeout(function() {
             $('#alertsContainer .alert:first').alert('close');
         }, 5000);
+    }
+
+    // Expose functions globally for inline onclick handlers in dynamic table
+    window.analyzePcap = analyzePcap;
+    window.downloadPcap = downloadPcap;
+    window.deletePcap = deletePcap;
+
+    // Delegate click on PCAP filename cells to trigger analysis
+    $('#pcapFilesContainer').on('click', 'td.pcap-select', function(e) {
+        const filename = $(this).data('filename');
+        if (filename) {
+            analyzePcap(filename);
+        }
+    });
+
+    // Delegate action buttons in PCAP table
+    // Analyze button removed per request; no handler needed
+    $('#pcapFilesContainer').on('click', '.btn-download', function() {
+        const filename = $(this).data('filename');
+        if (filename) downloadPcap(filename);
+    });
+        // Download button removed per request; no handler needed
+    $('#pcapFilesContainer').on('click', '.btn-delete', function() {
+        const filename = $(this).data('filename');
+        if (filename) deletePcap(filename);
+    });
+
+    function highlightSelectedPcap(filename) {
+        // Remove previous highlight
+        $('#pcapFilesContainer tr').removeClass('table-active');
+        // Add highlight to the row with the selected filename
+        $('#pcapFilesContainer td.pcap-select').each(function() {
+            if ($(this).data('filename') === filename) {
+                $(this).closest('tr').addClass('table-active');
+            }
+        });
     }
 });
 </script>

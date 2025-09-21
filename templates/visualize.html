@@ -27,9 +27,7 @@
                         <button id="refreshBtn" class="btn btn-outline-primary me-2">
                             <i class="fas fa-sync-alt me-1"></i>Refresh
                         </button>
-                        <button id="downloadBtn" class="btn btn-outline-success">
-                            <i class="fas fa-download me-1"></i>Download JSON
-                        </button>
+                        <!-- Download removed per request -->
                     </div>
                 </div>
             </div>
@@ -92,15 +90,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-body">
-                <h6 class="card-title">Search Hosts</h6>
-                <input type="text" id="searchInput" class="form-control" 
-                       placeholder="Search by IP or MAC address...">
-            </div>
-        </div>
-    </div>
+    <!-- Search removed per request -->
 </div>
 
 <!-- Host List -->
@@ -156,9 +146,8 @@ $(document).ready(function() {
     
     // Event listeners
     $('#refreshBtn').click(loadHostData);
-    $('#downloadBtn').click(downloadResults);
+    // Download removed per request
     $('input[name="hostFilter"]').change(filterHosts);
-    $('#searchInput').on('input', searchHosts);
     
     function loadHostData() {
         $('#refreshBtn').prop('disabled', true);
@@ -226,17 +215,8 @@ $(document).ready(function() {
     }
     
     function searchHosts() {
-        const searchTerm = $('#searchInput').val().toLowerCase();
-        
-        let hostsToShow = filteredHosts;
-        if (searchTerm) {
-            hostsToShow = filteredHosts.filter(host => 
-                host.ip.toLowerCase().includes(searchTerm) || 
-                host.mac.toLowerCase().includes(searchTerm)
-            );
-        }
-        
-        renderHosts(hostsToShow);
+        // Search removed; render filtered hosts directly
+        renderHosts(filteredHosts);
     }
     
     function renderHosts(hosts) {

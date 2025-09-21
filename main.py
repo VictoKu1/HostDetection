@@ -37,20 +37,44 @@ def capture_mode(duration=60, interface=None):
     
     print(f"\nCapture completed. {len(capturer.get_packets())} packets captured.")
     
-    # Save capture
-    filename = "captured_packets.pcap"
-    if capturer.save_capture(filename):
-        print(f"Packets saved to {filename}")
+    # Save capture (timestamped under records/)
+    saved_path = capturer.save_capture()
+    if saved_path:
+        print(f"Packets saved to {saved_path}")
         return True
     
     return False
 
-def detect_mode(pcap_file="captured_packets.pcap"):
+def detect_mode(pcap_file=None):
     """Run host detection mode."""
-    print(f"Analyzing packets from {pcap_file}...")
+    import os
+    records_dir = os.path.join(os.getcwd(), 'records')
+    os.makedirs(records_dir, exist_ok=True)
+    
+    # Resolve PCAP path: use provided file (from records if bare name),
+    # otherwise pick the most recent PCAP in records
+    if pcap_file:
+        # If user provided a bare filename, look in records/
+        if not os.path.isabs(pcap_file):
+            candidate = os.path.join(records_dir, pcap_file)
+            pcap_path = candidate if os.path.exists(candidate) else pcap_file
+        else:
+            pcap_path = pcap_file
+    else:
+        pcaps = [
+            os.path.join(records_dir, f) for f in os.listdir(records_dir)
+            if f.lower().endswith('.pcap')
+        ]
+        if not pcaps:
+            print("No PCAP files found in records/. Run capture first.")
+            return False
+        pcap_path = max(pcaps, key=os.path.getmtime)
+        pcap_file = os.path.basename(pcap_path)
+    
+    print(f"Analyzing packets from {pcap_path}...")
     
     detector = HostDetector()
-    hosts = detector.analyze_pcap_file(pcap_file)
+    hosts = detector.analyze_pcap_file(pcap_path)
     
     if not hosts:
         print("No hosts detected or error reading file.")
@@ -62,8 +86,12 @@ def detect_mode(pcap_file="captured_packets.pcap"):
     for ip, info in hosts.items():
         print(f"  {ip} -> {info['mac']} ({info['packet_count']} packets)")
     
-    # Save JSON
-    json_file = "detected_hosts.json"
+    # Save JSON under records/
+    import os
+    records_dir = os.path.join(os.getcwd(), 'records')
+    os.makedirs(records_dir, exist_ok=True)
+    base_name, _ = os.path.splitext(os.path.basename(pcap_file))
+    json_file = os.path.join(records_dir, f"{base_name}_hosts.json")
     if detector.save_hosts_json(json_file):
         print(f"Results saved to {json_file}")
         return True
