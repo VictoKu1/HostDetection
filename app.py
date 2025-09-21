@@ -2,12 +2,14 @@
 """
 Flask web application for Host Detection System.
 Provides web interface for packet capture, host detection, and visualization.
+Cross-platform compatible for Linux, Mac, and Windows.
 """
 
 import os
 import json
 import threading
 import time
+import platform
 from flask import Flask, render_template, jsonify, request, send_from_directory
 from packet_capture import PacketCapture
 from host_detection import HostDetector
@@ -187,8 +189,14 @@ if __name__ == '__main__':
     os.makedirs('static/css', exist_ok=True)
     os.makedirs('static/js', exist_ok=True)
     
+    system = platform.system()
     print("Host Detection System Starting...")
-    print("Note: For full functionality, run with sudo to enable promiscuous mode")
+    
+    if system == 'Windows':
+        print("Note: For full functionality, run Command Prompt as Administrator to enable promiscuous mode")
+    else:
+        print("Note: For full functionality, run with sudo to enable promiscuous mode")
+    
     print("Access the web interface at: http://localhost:5000")
     
     app.run(host='0.0.0.0', port=5000, debug=True, threaded=True)

@@ -24,16 +24,23 @@ cd HostDetection
 ```
 
 2. Create and activate a virtual environment (recommended):
+
+**On Linux/Mac:**
 ```bash
 # Create virtual environment
 python3 -m venv venv
 
 # Activate virtual environment
-# On Linux/Mac:
 source venv/bin/activate
+```
 
-# On Windows:
-# venv\Scripts\activate
+**On Windows:**
+```cmd
+# Create virtual environment
+python -m venv venv
+
+# Activate virtual environment
+venv\Scripts\activate
 ```
 
 3. Install dependencies:
@@ -46,21 +53,38 @@ pip install -r requirements.txt
 ## Usage
 
 **Note**: If you used a virtual environment during installation, make sure to activate it before running any commands:
+
+**On Linux/Mac:**
 ```bash
-source venv/bin/activate  # On Linux/Mac
-# or
-# venv\Scripts\activate   # On Windows
+source venv/bin/activate
+```
+
+**On Windows:**
+```cmd
+venv\Scripts\activate
 ```
 
 ### Web Interface (Recommended)
 
 Start the web application:
+
+**On Linux/Mac:**
 ```bash
 # For full functionality with promiscuous mode (requires root)
 sudo python3 main.py web
 
 # Or without sudo (limited functionality)
 python3 main.py web
+```
+
+**On Windows:**
+```cmd
+# For full functionality (requires Administrator privileges)
+# Run Command Prompt as Administrator, then:
+python main.py web
+
+# Or run normally (limited functionality)
+python main.py web
 ```
 
 Then open your browser to `http://localhost:5000`
@@ -73,21 +97,43 @@ Then open your browser to `http://localhost:5000`
 
 ### Command Line Interface
 
+#### Platform Information
+Check your system's compatibility and see platform-specific instructions:
+```bash
+python3 main.py info    # Linux/Mac
+python main.py info     # Windows
+```
+
 #### Full Pipeline (Capture + Detection)
+
+**On Linux/Mac:**
 ```bash
 sudo python3 main.py full --duration 60
+```
+
+**On Windows (Run as Administrator):**
+```cmd
+python main.py full --duration 60
 ```
 
 #### Individual Operations
 
 **Capture only:**
+
+*Linux/Mac:*
 ```bash
 sudo python3 main.py capture --duration 60 --interface eth0
 ```
 
+*Windows (Run as Administrator):*
+```cmd
+python main.py capture --duration 60 --interface "Local Area Connection"
+```
+
 **Detection only:**
 ```bash
-python3 main.py detect --pcap captured_packets.pcap
+python3 main.py detect --pcap captured_packets.pcap  # Linux/Mac
+python main.py detect --pcap captured_packets.pcap   # Windows
 ```
 
 ### API Endpoints
@@ -133,7 +179,8 @@ The system generates JSON output with the following structure:
 ## Requirements
 
 - Python 3.6+
-- Root privileges (sudo) for promiscuous mode packet capture
+- **Linux/Mac**: Root privileges (sudo) for promiscuous mode packet capture
+- **Windows**: Administrator privileges for promiscuous mode packet capture
 - Network interface access
 
 ### Dependencies
@@ -142,6 +189,12 @@ The system generates JSON output with the following structure:
 - `scapy==2.5.0` - Packet manipulation and capture
 - `netifaces==0.11.0` - Network interface detection
 - `python-json-logger==2.0.7` - Structured logging
+
+### Additional Windows Requirements
+
+For Windows systems, you may also need:
+- **WinPcap** or **Npcap** (recommended) for packet capture functionality
+- Download from: https://nmap.org/npcap/ (Npcap is more modern and actively maintained)
 
 ## Architecture
 
@@ -153,14 +206,16 @@ The system consists of three main components:
 
 ## Security Notes
 
-- **Root Access**: Promiscuous mode requires root privileges
+- **Linux/Mac**: Promiscuous mode requires root privileges (sudo)
+- **Windows**: Promiscuous mode requires Administrator privileges  
 - **Network Access**: The tool captures all network traffic on the specified interface
 - **Local Network**: Designed for use on trusted local networks
 - **Data Privacy**: Captured packets may contain sensitive information
 
 ## Limitations
 
-- Requires root privileges for full functionality
+- **Linux/Mac**: Requires root privileges (sudo) for full functionality
+- **Windows**: Requires Administrator privileges for full functionality
 - Detection accuracy depends on network activity during capture period
 - Some hosts may not be detected if they're not actively communicating
 - Works best on Ethernet networks
@@ -168,14 +223,23 @@ The system consists of three main components:
 ## Troubleshooting
 
 **Permission Denied Error:**
+
+*Linux/Mac:*
 ```bash
 sudo python3 main.py web  # Run with sudo
+```
+
+*Windows:*
+```cmd
+# Run Command Prompt as Administrator, then:
+python main.py web
 ```
 
 **No Hosts Detected:**
 - Ensure network activity during capture
 - Try a longer capture duration
 - Check network interface selection
+- **Windows**: Try different interface names (use `ipconfig` to list interfaces)
 
 **Web Interface Issues:**
 - Check if port 5000 is available
