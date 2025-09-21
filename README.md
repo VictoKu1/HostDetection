@@ -23,12 +23,34 @@ git clone https://github.com/VictoKu1/HostDetection.git
 cd HostDetection
 ```
 
-2. Install dependencies:
+2. Create and activate a virtual environment (recommended):
+```bash
+# Create virtual environment
+python3 -m venv venv
+
+# Activate virtual environment
+# On Linux/Mac:
+source venv/bin/activate
+
+# On Windows:
+# venv\Scripts\activate
+```
+
+3. Install dependencies:
 ```bash
 pip install -r requirements.txt
 ```
 
+**Note**: Using a virtual environment is highly recommended to avoid conflicts with system packages and ensure clean dependency management.
+
 ## Usage
+
+**Note**: If you used a virtual environment during installation, make sure to activate it before running any commands:
+```bash
+source venv/bin/activate  # On Linux/Mac
+# or
+# venv\Scripts\activate   # On Windows
+```
 
 ### Web Interface (Recommended)
 
@@ -157,7 +179,7 @@ sudo python3 main.py web  # Run with sudo
 
 **Web Interface Issues:**
 - Check if port 5000 is available
-- Ensure Flask is properly installed
+- Ensure Flask is properly installed (and virtual environment is activated if used)
 - Check browser console for JavaScript errors
 
 ## Contributing
