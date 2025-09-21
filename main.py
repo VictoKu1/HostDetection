@@ -2,17 +2,27 @@
 """
 Main script for Host Detection System.
 This script can be used to run the system in different modes.
+Cross-platform compatible for Linux, Mac, and Windows.
 """
 
 import sys
 import argparse
 import time
+import platform
 from packet_capture import PacketCapture
 from host_detection import HostDetector
+from platform_utils import show_platform_requirements, is_admin, get_privilege_command, get_python_command
 
 def capture_mode(duration=60, interface=None):
     """Run packet capture mode."""
     print(f"Starting packet capture for {duration} seconds...")
+    
+    # Check if running with appropriate privileges
+    if not is_admin():
+        privilege_cmd = get_privilege_command()
+        python_cmd = get_python_command()
+        print(f"Warning: Running without elevated privileges.")
+        print(f"For full functionality, use: {privilege_cmd} {python_cmd} main.py capture")
     
     capturer = PacketCapture(interface=interface, duration=duration)
     
@@ -63,14 +73,21 @@ def detect_mode(pcap_file="captured_packets.pcap"):
 def web_mode():
     """Run web interface mode."""
     from app import app
+    
+    system = platform.system()
     print("Starting Host Detection Web Interface...")
-    print("Note: For full functionality, run with sudo to enable promiscuous mode")
+    
+    if system == 'Windows':
+        print("Note: For full functionality, run Command Prompt as Administrator to enable promiscuous mode")
+    else:
+        print("Note: For full functionality, run with sudo to enable promiscuous mode")
+    
     print("Access the web interface at: http://localhost:5000")
     app.run(host='0.0.0.0', port=5000, debug=False, threaded=True)
 
 def main():
     parser = argparse.ArgumentParser(description='Host Detection System')
-    parser.add_argument('mode', choices=['capture', 'detect', 'web', 'full'],
+    parser.add_argument('mode', choices=['capture', 'detect', 'web', 'full', 'info'],
                        help='Operation mode')
     parser.add_argument('--duration', type=int, default=60,
                        help='Capture duration in seconds (default: 60)')
@@ -81,7 +98,11 @@ def main():
     
     args = parser.parse_args()
     
-    if args.mode == 'capture':
+    if args.mode == 'info':
+        show_platform_requirements()
+        return True
+    
+    elif args.mode == 'capture':
         return capture_mode(args.duration, args.interface)
     
     elif args.mode == 'detect':
@@ -93,6 +114,13 @@ def main():
     
     elif args.mode == 'full':
         print("Running full detection pipeline...")
+        
+        # Check privileges first
+        if not is_admin():
+            privilege_cmd = get_privilege_command()
+            python_cmd = get_python_command()
+            print(f"Warning: Running without elevated privileges.")
+            print(f"For best results, use: {privilege_cmd} {python_cmd} main.py full")
         
         # Step 1: Capture
         if not capture_mode(args.duration, args.interface):

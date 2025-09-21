@@ -2,11 +2,14 @@
 """
 Packet capture module for recording LAN traffic in promiscuous mode.
 This module captures network packets for 1 minute and saves them for analysis.
+Cross-platform compatible for Linux, Mac, and Windows.
 """
 
 import os
+import sys
 import time
 import threading
+import platform
 from scapy.all import sniff, wrpcap, get_if_list
 import netifaces
 import logging
@@ -32,32 +35,86 @@ class PacketCapture:
     def _get_default_interface(self):
         """Get the default network interface for packet capture."""
         try:
-            # Get all network interfaces
+            system = platform.system().lower()
             interfaces = get_if_list()
             
-            # Filter out loopback and look for active interfaces
-            for iface in interfaces:
-                if iface != 'lo' and not iface.startswith('docker'):
-                    try:
-                        # Check if interface has IP address
-                        addrs = netifaces.ifaddresses(iface)
-                        if netifaces.AF_INET in addrs:
-                            logger.info(f"Using interface: {iface}")
-                            return iface
-                    except (ValueError, KeyError):
-                        continue
+            logger.info(f"Detected platform: {system}")
+            logger.debug(f"Available interfaces: {interfaces}")
             
-            # Fallback to first non-loopback interface
-            for iface in interfaces:
-                if iface != 'lo':
-                    logger.warning(f"Using fallback interface: {iface}")
-                    return iface
-                    
-            return 'eth0'  # Final fallback
+            # Windows-specific interface detection
+            if system == 'windows':
+                return self._get_windows_interface(interfaces)
             
+            # Linux/Mac interface detection
+            else:
+                return self._get_unix_interface(interfaces)
+                
         except Exception as e:
             logger.error(f"Error detecting interface: {e}")
-            return 'eth0'
+            # Platform-specific fallbacks
+            if platform.system().lower() == 'windows':
+                return 'Local Area Connection'
+            else:
+                return 'eth0'
+    
+    def _get_windows_interface(self, interfaces):
+        """Get the best interface for Windows systems."""
+        # Common Windows interface patterns to prioritize
+        preferred_patterns = [
+            'Ethernet',
+            'Wi-Fi',
+            'Wireless',
+            'Local Area Connection'
+        ]
+        
+        # First, try to find interfaces with IP addresses
+        for iface in interfaces:
+            try:
+                addrs = netifaces.ifaddresses(iface)
+                if netifaces.AF_INET in addrs:
+                    # Check if it matches preferred patterns
+                    for pattern in preferred_patterns:
+                        if pattern.lower() in iface.lower():
+                            logger.info(f"Using Windows interface: {iface}")
+                            return iface
+            except (ValueError, KeyError):
+                continue
+        
+        # Fallback: first interface with IP address
+        for iface in interfaces:
+            try:
+                addrs = netifaces.ifaddresses(iface)
+                if netifaces.AF_INET in addrs:
+                    logger.info(f"Using Windows fallback interface: {iface}")
+                    return iface
+            except (ValueError, KeyError):
+                continue
+        
+        # Final fallback
+        logger.warning("Using Windows final fallback: Local Area Connection")
+        return 'Local Area Connection'
+    
+    def _get_unix_interface(self, interfaces):
+        """Get the best interface for Unix-like systems (Linux/Mac)."""
+        # Filter out loopback and look for active interfaces
+        for iface in interfaces:
+            if iface != 'lo' and not iface.startswith('docker'):
+                try:
+                    # Check if interface has IP address
+                    addrs = netifaces.ifaddresses(iface)
+                    if netifaces.AF_INET in addrs:
+                        logger.info(f"Using interface: {iface}")
+                        return iface
+                except (ValueError, KeyError):
+                    continue
+        
+        # Fallback to first non-loopback interface
+        for iface in interfaces:
+            if iface != 'lo':
+                logger.warning(f"Using fallback interface: {iface}")
+                return iface
+                
+        return 'eth0'  # Final fallback
     
     def _packet_handler(self, packet):
         """Handle captured packets."""
@@ -77,8 +134,9 @@ class PacketCapture:
         
         def capture_worker():
             try:
-                # Note: promiscuous mode requires root privileges
-                # In a real environment, you'd run: sudo python3 script.py
+                # Note: promiscuous mode requires elevated privileges
+                # Linux/Mac: sudo python3 script.py
+                # Windows: Run as Administrator
                 sniff(
                     iface=self.interface,
                     prn=self._packet_handler,
@@ -86,9 +144,16 @@ class PacketCapture:
                     store=False
                 )
             except PermissionError:
-                logger.error("Permission denied. Run with sudo for promiscuous mode.")
+                system = platform.system()
+                if system == 'Windows':
+                    logger.error("Permission denied. Run Command Prompt as Administrator for promiscuous mode.")
+                else:
+                    logger.error("Permission denied. Run with sudo for promiscuous mode.")
             except Exception as e:
                 logger.error(f"Capture error: {e}")
+                # Log additional info for debugging
+                logger.debug(f"Platform: {platform.system()}")
+                logger.debug(f"Interface: {self.interface}")
             finally:
                 self.is_capturing = False
                 logger.info(f"Capture completed. Total packets: {len(self.packets)}")
