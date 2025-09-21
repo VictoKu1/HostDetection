@@ -1,0 +1,4 @@
+flask==2.3.3
+scapy==2.5.0
+netifaces==0.11.0
+python-json-logger==2.0.7
