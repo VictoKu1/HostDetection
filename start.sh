@@ -89,6 +89,20 @@ fi
 # Create pcap_storage directory if it doesn't exist
 mkdir -p pcap_storage
 
+# WiFi AP Scanner Option
+echo -e "\n${GREEN}=== WiFi AP Scanner ===${NC}"
+echo -e "Would you like to scan for available WiFi APs and clone their settings?"
+echo -e "This allows you to make your AP look like an existing network."
+echo -e "${YELLOW}(yes/no, default: no):${NC} \c"
+read -r SCAN_WIFI
+
+if [[ "$SCAN_WIFI" =~ ^[Yy]([Ee][Ss])?$ ]]; then
+    echo -e "\n${YELLOW}Launching WiFi scanner...${NC}"
+    venv/bin/python -m ap_recorder.wifi_scanner
+    echo -e "\n${YELLOW}Press Enter to continue with starting HostDetection...${NC}"
+    read -r
+fi
+
 # Display configuration
 echo -e "\n${GREEN}=== Configuration ===${NC}"
 echo "Storage path: $(pwd)/pcap_storage"

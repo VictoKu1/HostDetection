@@ -37,6 +37,15 @@ deactivate
 ```
 
 ### 5. Configure (Optional)
+
+**Option A: Scan and Clone an Existing WiFi AP**
+```bash
+# Run the WiFi scanner to clone an existing network's settings
+sudo python3 scan_wifi.py
+# Select a network to clone its SSID and channel settings
+```
+
+**Option B: Manually Edit Configuration**
 Edit `ap_recorder/config.py` to customize:
 - AP_SSID: Change your network name
 - AP_PASSWORD: Change your password (min 8 characters)
@@ -64,6 +73,8 @@ sudo python3 tests/pre_activation_tests.py
 ```bash
 sudo ./start.sh
 ```
+
+**WiFi AP Scanner**: When prompted, you can choose to scan and clone an existing WiFi network's settings. This allows your HostDetection AP to mimic an existing network.
 
 ## First Use
 
