@@ -4,6 +4,7 @@ A comprehensive network monitoring system for Raspberry Pi 4B that creates an ac
 
 ## Features
 
+- **WiFi AP Scanner**: Scan available WiFi networks and clone their settings (SSID, channel, security)
 - **Access Point (AP) Creation**: Automatically creates and manages a WiFi access point
 - **Traffic Recording**: Captures network traffic (96 bits / 12 bytes per packet) for all connected hosts
 - **PCAP Storage**: Stores captured packets in PCAP format with 1-minute rotation
@@ -61,6 +62,28 @@ sudo setcap cap_net_raw,cap_net_admin=eip $(readlink -f $(which python3))
 
 ## Configuration
 
+### WiFi AP Scanner (Optional - Before First Run)
+
+Before starting the system, you can scan available WiFi networks and clone their settings:
+
+```bash
+# Option 1: Run the standalone scanner
+sudo python3 scan_wifi.py
+
+# Option 2: Use the integrated scanner in the startup script
+sudo ./start.sh
+# Choose "yes" when prompted to scan WiFi APs
+```
+
+The scanner will:
+1. Display all available WiFi access points with their details (SSID, Channel, Security, Signal strength)
+2. Show configuration information in a format ready to copy to `config.py`
+3. Optionally update `config.py` automatically with the selected AP settings
+
+This is useful when you want your HostDetection AP to mimic an existing network, making it appear more familiar to devices.
+
+### Manual Configuration
+
 Edit the configuration in `ap_recorder/config.py` to customize:
 
 - AP SSID and password
@@ -87,6 +110,13 @@ chmod +x start.sh
 # Run the startup script with sudo
 sudo ./start.sh
 ```
+
+The startup script will:
+1. Check all dependencies
+2. Optionally prompt you to scan and clone WiFi AP settings
+3. Start the HostDetection system
+
+**WiFi AP Scanner**: When prompted, you can choose to scan available WiFi networks and clone their settings. This allows your AP to mimic an existing network's SSID and channel configuration.
 
 #### Option 2: Manual Start
 
@@ -174,6 +204,7 @@ HostDetection/
 ├── ap_recorder/          # AP and traffic recording module
 │   ├── __init__.py
 │   ├── ap_manager.py    # Access Point management
+│   ├── wifi_scanner.py  # WiFi AP scanner and cloning tool
 │   ├── traffic_recorder.py  # Packet capture and storage
 │   ├── host_detector.py # Host detection and tracking
 │   └── config.py        # Configuration settings
@@ -199,6 +230,7 @@ HostDetection/
 ├── LICENSE
 ├── README.md
 ├── requirements.txt
+├── scan_wifi.py         # Standalone WiFi scanner tool
 ├── start.sh            # Startup script
 └── hostdetection.service  # Systemd service file
 ```

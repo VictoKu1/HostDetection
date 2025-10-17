@@ -2,6 +2,14 @@
 
 This directory contains tests to validate the HostDetection system before activation.
 
+## Test Files
+
+### pre_activation_tests.py
+Comprehensive validation tests to ensure the system is properly configured before activation.
+
+### test_wifi_scanner.py
+Tests for the WiFi AP scanner functionality using mock data (no hardware required).
+
 ## Pre-Activation Tests
 
 The `pre_activation_tests.py` script performs comprehensive validation to ensure the system is properly configured and will work correctly when activated.
@@ -58,19 +66,37 @@ The `pre_activation_tests.py` script performs comprehensive validation to ensure
 
 ## Running the Tests
 
-### Basic Usage
+### Pre-Activation Tests
+
+#### Basic Usage
 
 ```bash
 # From the project root directory
 python3 tests/pre_activation_tests.py
 ```
 
-### With Root Privileges (Recommended)
+#### With Root Privileges (Recommended)
 
 ```bash
 # Tests requiring root access will be properly validated
 sudo python3 tests/pre_activation_tests.py
 ```
+
+### WiFi Scanner Tests
+
+Test the WiFi scanner functionality without requiring actual WiFi hardware:
+
+```bash
+# From the project root directory
+python3 tests/test_wifi_scanner.py
+```
+
+These tests use mock data to verify:
+- Scanner instantiation
+- AP list printing
+- Configuration info display
+- Config file updates
+- Various security type handling
 
 ### Expected Output
 
