@@ -48,6 +48,8 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
+**Important:** Create the virtual environment as a regular user (not with sudo) to avoid permission issues.
+
 ### 4. Configure system permissions
 
 ```bash
@@ -73,7 +75,13 @@ Edit the configuration in `ap_recorder/config.py` to customize:
 #### Option 1: Using the Startup Script (Recommended)
 
 ```bash
-# Make the script executable (first time only)
+# First, create and set up the virtual environment as a regular user
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+deactivate
+
+# Then make the script executable (first time only)
 chmod +x start.sh
 
 # Run the startup script with sudo

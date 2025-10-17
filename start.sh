@@ -25,22 +25,41 @@ fi
 
 # Check if virtual environment exists
 if [ ! -d "venv" ]; then
-    echo -e "${YELLOW}Virtual environment not found. Creating...${NC}"
-    python3 -m venv venv
-    echo -e "${GREEN}✓ Virtual environment created${NC}"
+    echo -e "${YELLOW}Virtual environment not found.${NC}"
+    echo -e "${RED}ERROR: Please create the virtual environment first as a non-root user:${NC}"
+    echo -e "  python3 -m venv venv"
+    echo -e "  source venv/bin/activate"
+    echo -e "  pip install -r requirements.txt"
+    echo -e "\nThen run this script again with sudo."
+    exit 1
 fi
 
 # Activate virtual environment and install dependencies
 echo -e "\n${YELLOW}Checking dependencies...${NC}"
 source venv/bin/activate
 
-# Check if dependencies are installed
+# Check if all dependencies are installed
+DEPS_OK=true
 if ! python3 -c "import flask" 2>/dev/null; then
-    echo -e "${YELLOW}Installing dependencies...${NC}"
-    pip install -q -r requirements.txt
-    echo -e "${GREEN}✓ Dependencies installed${NC}"
+    echo -e "${RED}✗ Flask is not installed${NC}"
+    DEPS_OK=false
+fi
+if ! python3 -c "import scapy" 2>/dev/null; then
+    echo -e "${RED}✗ Scapy is not installed${NC}"
+    DEPS_OK=false
+fi
+if ! python3 -c "import netifaces" 2>/dev/null; then
+    echo -e "${RED}✗ Netifaces is not installed${NC}"
+    DEPS_OK=false
+fi
+
+if [ "$DEPS_OK" = false ]; then
+    echo -e "\n${YELLOW}Some dependencies are missing. Please install them:${NC}"
+    echo -e "  source venv/bin/activate"
+    echo -e "  pip install -r requirements.txt"
+    exit 1
 else
-    echo -e "${GREEN}✓ Dependencies already installed${NC}"
+    echo -e "${GREEN}✓ All Python dependencies are installed${NC}"
 fi
 
 # Check if required system packages are installed
@@ -80,5 +99,8 @@ echo -e "${GREEN}=== Starting HostDetection ===${NC}"
 echo -e "${YELLOW}Flask UI will be available at: http://0.0.0.0:5000${NC}"
 echo -e "${YELLOW}Press Ctrl+C to stop${NC}\n"
 
+# Trap Ctrl+C for clean shutdown
+trap 'echo -e "\n${YELLOW}Shutting down HostDetection...${NC}"; exit 0' INT TERM
+
 # Run with the virtual environment's Python
-exec venv/bin/python flask_ui/app.py
+venv/bin/python flask_ui/app.py
