@@ -99,10 +99,10 @@ def download_pcap(filename):
     """Download a PCAP file."""
     # Security: only allow files from pcap_storage directory
     from ap_recorder.config import PCAP_STORAGE_PATH
-    file_path = os.path.join(PCAP_STORAGE_PATH, filename)
-    
+    file_path = os.path.abspath(os.path.join(PCAP_STORAGE_PATH, filename))
+    storage_path = os.path.abspath(PCAP_STORAGE_PATH)
     # Verify file exists and is within storage path
-    if os.path.exists(file_path) and os.path.commonpath([file_path, PCAP_STORAGE_PATH]) == PCAP_STORAGE_PATH:
+    if os.path.exists(file_path) and os.path.commonpath([file_path, storage_path]) == storage_path:
         return send_file(file_path, as_attachment=True, download_name=os.path.basename(filename))
     else:
         return jsonify({"error": "File not found"}), 404
