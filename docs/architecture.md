@@ -101,7 +101,7 @@ HostDetection is designed as a modular system with clear separation of concerns.
 
 #### Packet Capture (Scapy/tcpdump)
 - Captures all network traffic on the AP interface
-- Applies 96-bit snaplen to limit packet size
+- Applies 12-byte snaplen (96 bits as per requirements)
 - Operates in promiscuous mode
 
 ### Application Layer
@@ -118,6 +118,7 @@ HostDetection is designed as a modular system with clear separation of concerns.
 - Rotates PCAP files every 60 seconds
 - Organizes files by host MAC address
 - Manages storage in background threads
+- Uses 12-byte snaplen (96 bits) as specified
 
 #### Host Detector (`host_detector.py`)
 - Tracks connected hosts
@@ -184,7 +185,7 @@ HostDetection is designed as a modular system with clear separation of concerns.
 
 ### PCAP Storage Flow
 ```
-1. Packet captured with 96-bit snaplen
+1. Packet captured with 12-byte snaplen (96 bits)
    └─> Packet callback invoked
        └─> Source MAC extracted
            └─> Packet buffered in memory

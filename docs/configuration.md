@@ -43,8 +43,8 @@ AP_DHCP_RANGE_END = "192.168.10.100"
 
 ```python
 # Packet snapshot length in bytes (96 bits = 12 bytes)
-# Captures the first 96 bits of each packet
-PCAP_SNAPLEN = 96
+# Captures the first 12 bytes (96 bits) of each packet as per requirements
+PCAP_SNAPLEN = 12
 
 # PCAP file rotation interval in seconds
 # Default: 60 seconds (1 minute)
@@ -131,11 +131,11 @@ PCAP_ROTATION_INTERVAL = 300
 ### Scenario 6: Capture More Packet Data
 
 ```python
-# Capture first 200 bytes instead of 96 bits
+# Capture first 200 bytes instead of 12 bytes (96 bits)
 PCAP_SNAPLEN = 200
 ```
 
-**Note**: Larger snaplen means larger PCAP files. Adjust based on your storage capacity.
+**Note**: Larger snaplen means larger PCAP files. The default is 12 bytes (96 bits) as per the requirements. Adjust based on your storage capacity and analysis needs.
 
 ## Advanced Configuration
 
@@ -171,8 +171,8 @@ AP_PASSWORD = "YourStrongPasswordHere!"
 For limited storage:
 
 ```python
-# Reduce snaplen to minimum
-PCAP_SNAPLEN = 64  # Just headers
+# Keep default minimal snaplen (12 bytes = 96 bits)
+PCAP_SNAPLEN = 12
 
 # Rotate more frequently
 PCAP_ROTATION_INTERVAL = 30  # 30 seconds

@@ -5,7 +5,7 @@ A comprehensive network monitoring system for Raspberry Pi 4B that creates an ac
 ## Features
 
 - **Access Point (AP) Creation**: Automatically creates and manages a WiFi access point
-- **Traffic Recording**: Captures network traffic (96 bits per packet) for all connected hosts
+- **Traffic Recording**: Captures network traffic (96 bits / 12 bytes per packet) for all connected hosts
 - **PCAP Storage**: Stores captured packets in PCAP format with 1-minute rotation
 - **Host Detection**: Tracks all hosts with outgoing traffic
 - **Web Interface**: Flask-based UI for controlling the system and viewing host information

@@ -140,7 +140,7 @@ function updateRecordingStatus(status) {
         statusDot.classList.add('active');
         infoBox.innerHTML = `
             <strong>Storage:</strong> ${status.storage_path}<br>
-            <em>Capturing packets with 96-bit snaplen</em>
+            <em>Capturing packets with 12-byte (96-bit) snaplen</em>
         `;
     } else {
         statusText.textContent = 'Not Recording';

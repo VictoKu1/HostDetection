@@ -13,7 +13,7 @@ AP_DHCP_RANGE_START = "192.168.10.10"
 AP_DHCP_RANGE_END = "192.168.10.100"
 
 # Traffic Recording Configuration
-PCAP_SNAPLEN = 96  # Capture 96 bits (12 bytes) per packet
+PCAP_SNAPLEN = 12  # Capture 96 bits (12 bytes) per packet as per requirements
 PCAP_ROTATION_INTERVAL = 60  # Rotate PCAP files every 60 seconds (1 minute)
 PCAP_STORAGE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pcap_storage")
 
