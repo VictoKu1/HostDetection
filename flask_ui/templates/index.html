@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HostDetection - Network Monitoring Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌐 HostDetection Dashboard</h1>
+            <p class="subtitle">Network Traffic Monitoring System</p>
+        </header>
+
+        <div class="control-panel">
+            <h2>Control Panel</h2>
+            <div class="controls-grid">
+                <div class="control-section">
+                    <h3>Access Point</h3>
+                    <div class="status-indicator" id="ap-status">
+                        <span class="status-dot" id="ap-dot"></span>
+                        <span id="ap-status-text">Unknown</span>
+                    </div>
+                    <div class="button-group">
+                        <button id="start-ap-btn" class="btn btn-success">Start AP</button>
+                        <button id="stop-ap-btn" class="btn btn-danger">Stop AP</button>
+                    </div>
+                    <div id="ap-info" class="info-box"></div>
+                </div>
+
+                <div class="control-section">
+                    <h3>Traffic Recording</h3>
+                    <div class="status-indicator" id="recording-status">
+                        <span class="status-dot" id="recording-dot"></span>
+                        <span id="recording-status-text">Unknown</span>
+                    </div>
+                    <div class="button-group">
+                        <button id="start-recording-btn" class="btn btn-success">Start Recording</button>
+                        <button id="stop-recording-btn" class="btn btn-danger">Stop Recording</button>
+                    </div>
+                    <div id="recording-info" class="info-box"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hosts-panel">
+            <h2>Detected Hosts</h2>
+            <div class="refresh-controls">
+                <button id="refresh-hosts-btn" class="btn btn-primary">🔄 Refresh</button>
+                <span id="host-count" class="badge">0 hosts</span>
+            </div>
+            <div id="hosts-container" class="hosts-grid">
+                <p class="no-hosts">No hosts detected yet. Start the AP and recording to begin monitoring.</p>
+            </div>
+        </div>
+
+        <div class="message-container" id="message-container"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
