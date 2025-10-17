@@ -138,8 +138,9 @@ AP_IP = "192.168.10.1"
         if temp_path and os.path.exists(temp_path):
             try:
                 os.unlink(temp_path)
-            except Exception:
-                pass  # Ignore cleanup errors
+            except (OSError, PermissionError) as e:
+                # Ignore expected cleanup errors like file not found or permission issues
+                pass
 
 
 def test_empty_ap_list():
