@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- WiFi AP Scanner functionality
+  - Scan for available WiFi access points in range
+  - Display detailed information (SSID, BSSID, channel, signal strength, security type)
+  - Interactive selection to clone AP settings
+  - Automatic configuration file updates
+  - Support for various security types (WPA2, WPA3, WPA, WEP, Open)
+  - Standalone tool (`scan_wifi.py`)
+  - Integration with startup script
+  - Python module support (`python3 -m ap_recorder.wifi_scanner`)
+- WiFi Scanner documentation
+  - Comprehensive usage guide (`docs/wifi_scanner.md`)
+  - Examples and troubleshooting
+  - API reference
+- WiFi Scanner tests
+  - Automated tests using mock data (`tests/test_wifi_scanner.py`)
+  - No hardware required for testing
+
+### Changed
+- Updated startup script to offer WiFi scanning before starting the system
+- Enhanced README with WiFi scanning documentation
+- Updated QUICKSTART guide with WiFi scanner usage
+- Updated tests documentation
+
 ## [1.0.0] - 2025-10-17
 
 ### Added
