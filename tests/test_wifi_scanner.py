@@ -83,6 +83,7 @@ def test_print_config_info():
 def test_config_update():
     """Test that config file can be updated."""
     print("\nTEST 4: Config File Update")
+    temp_path = None
     try:
         # Create a temporary config file
         test_config = '''"""Test configuration."""
@@ -121,20 +122,24 @@ AP_IP = "192.168.10.1"
                 print("  ✓ Config file updated successfully")
                 print(f"    - SSID changed to: UpdatedSSID")
                 print(f"    - Channel changed to: 11")
-                os.unlink(temp_path)
                 return True
             else:
                 print("  ✗ Config file not updated correctly")
-                os.unlink(temp_path)
                 return False
         else:
             print("  ✗ Update function returned False")
-            os.unlink(temp_path)
             return False
             
     except Exception as e:
         print(f"  ✗ Failed to update config: {e}")
         return False
+    finally:
+        # Clean up temp file if it exists
+        if temp_path and os.path.exists(temp_path):
+            try:
+                os.unlink(temp_path)
+            except Exception:
+                pass  # Ignore cleanup errors
 
 
 def test_empty_ap_list():
