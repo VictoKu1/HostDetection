@@ -70,12 +70,49 @@ Edit the configuration in `ap_recorder/config.py` to customize:
 
 ### Starting the System
 
+#### Option 1: Using the Startup Script (Recommended)
+
+```bash
+# Make the script executable (first time only)
+chmod +x start.sh
+
+# Run the startup script with sudo
+sudo ./start.sh
+```
+
+#### Option 2: Manual Start
+
 ```bash
 # Activate virtual environment
 source venv/bin/activate
 
 # Run the Flask application with sudo (required for AP and packet capture)
 sudo venv/bin/python flask_ui/app.py
+```
+
+#### Option 3: Automatic Startup with systemd
+
+To run HostDetection automatically on boot:
+
+```bash
+# Copy the service file to systemd directory
+sudo cp hostdetection.service /etc/systemd/system/
+
+# Edit the service file to match your installation path
+sudo nano /etc/systemd/system/hostdetection.service
+# Change WorkingDirectory and ExecStart paths if needed
+
+# Reload systemd daemon
+sudo systemctl daemon-reload
+
+# Enable the service
+sudo systemctl enable hostdetection.service
+
+# Start the service
+sudo systemctl start hostdetection.service
+
+# Check status
+sudo systemctl status hostdetection.service
 ```
 
 ### Accessing the Web Interface
@@ -119,7 +156,9 @@ HostDetection/
 ├── .gitignore
 ├── LICENSE
 ├── README.md
-└── requirements.txt
+├── requirements.txt
+├── start.sh            # Startup script
+└── hostdetection.service  # Systemd service file
 ```
 
 ## API Endpoints
