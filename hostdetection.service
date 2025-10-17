@@ -1,0 +1,18 @@
+[Unit]
+Description=HostDetection Network Monitoring System
+After=network.target
+
+[Service]
+Type=simple
+User=root
+# IMPORTANT: Update the paths below to match your installation directory
+# Default assumes installation at /mnt/hdd/HostDetection
+WorkingDirectory=/mnt/hdd/HostDetection
+ExecStart=/mnt/hdd/HostDetection/venv/bin/python /mnt/hdd/HostDetection/flask_ui/app.py
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

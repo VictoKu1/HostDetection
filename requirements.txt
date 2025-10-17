@@ -1,0 +1,4 @@
+Flask==2.3.3
+Werkzeug==2.3.7
+scapy==2.5.0
+netifaces==0.11.0

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Host Details - HostDetection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🖥️ Host Details</h1>
+            <a href="/" class="back-link">← Back to Dashboard</a>
+        </header>
+
+        <div class="host-details-panel">
+            <h2>Host Information</h2>
+            <div id="host-info" class="info-grid">
+                <p>Loading host information...</p>
+            </div>
+        </div>
+
+        <div class="pcaps-panel">
+            <h2>Captured Traffic (PCAP Files)</h2>
+            <div class="refresh-controls">
+                <button id="refresh-pcaps-btn" class="btn btn-primary">🔄 Refresh</button>
+                <span id="pcap-count" class="badge">0 files</span>
+            </div>
+            <div id="pcaps-container">
+                <p class="no-pcaps">No PCAP files available for this host.</p>
+            </div>
+        </div>
+
+        <div class="message-container" id="message-container"></div>
+    </div>
+
+    <script>
+        const MAC_ADDRESS = "{{ mac_address }}";
+    </script>
+    <script src="{{ url_for('static', filename='js/host_details.js') }}"></script>
+</body>
+</html>
