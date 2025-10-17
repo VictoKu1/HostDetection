@@ -137,6 +137,36 @@ http://<raspberry-pi-ip>:5000
 3. **Host Details**: Click on a host to view detailed information and captured packets
 4. **PCAP Browser**: Select and download specific PCAP files for analysis
 
+## Pre-Activation Testing
+
+Before starting the system, run the comprehensive test suite to ensure everything is properly configured:
+
+```bash
+# Run all pre-activation tests
+python3 tests/pre_activation_tests.py
+
+# Or with root privileges for complete testing
+sudo python3 tests/pre_activation_tests.py
+```
+
+The test suite validates:
+- ✓ Configuration settings (SSID, password, snaplen=12 bytes, rotation=60s)
+- ✓ System dependencies (hostapd, dnsmasq, tcpdump)
+- ✓ Python dependencies (Flask, Scapy, netifaces)
+- ✓ Network interface availability
+- ✓ File permissions and structure
+- ✓ Security configuration
+
+**Example output:**
+```
+✓ PASS: PCAP_SNAPLEN correct - Set to 12 bytes (96 bits) as required
+✓ PASS: PCAP_ROTATION_INTERVAL correct - Set to 60 seconds (1 minute) as required
+✓ PASS: hostapd installed - Access Point management
+⚠ WARNING: Default AP password in use - Change for better security
+```
+
+See `tests/README.md` for detailed testing documentation.
+
 ## Project Structure
 
 ```
@@ -157,6 +187,10 @@ HostDetection/
 │   └── static/         # CSS, JS, images
 │       ├── css/
 │       └── js/
+├── tests/               # Pre-activation test suite
+│   ├── __init__.py
+│   ├── pre_activation_tests.py  # Comprehensive validation tests
+│   └── README.md       # Testing documentation
 ├── docs/               # Documentation
 │   ├── installation.md
 │   ├── configuration.md

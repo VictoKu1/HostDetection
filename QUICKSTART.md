@@ -42,7 +42,25 @@ Edit `ap_recorder/config.py` to customize:
 - AP_PASSWORD: Change your password (min 8 characters)
 - Other settings as needed
 
-### 6. Start the Application
+### 6. Run Pre-Activation Tests
+```bash
+# Verify everything is configured correctly
+python3 tests/pre_activation_tests.py
+
+# Or with root privileges for complete validation
+sudo python3 tests/pre_activation_tests.py
+```
+
+**What it checks:**
+- Configuration values (snaplen=12 bytes, rotation=60s)
+- Dependencies installed (hostapd, dnsmasq, Flask, Scapy)
+- Network interface available
+- Permissions and file structure
+- Security settings
+
+**Fix any failures before proceeding!**
+
+### 7. Start the Application
 ```bash
 sudo ./start.sh
 ```

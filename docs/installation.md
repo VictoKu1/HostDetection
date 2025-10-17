@@ -100,7 +100,38 @@ sudo setcap cap_net_raw,cap_net_admin=eip $(readlink -f venv/bin/python3)
 
 Note: This option still requires sudo for AP management.
 
-### 7. Configure Firewall (if enabled)
+### 7. Run Pre-Activation Tests
+
+Before starting the system, validate your installation:
+
+```bash
+# From the project directory
+python3 tests/pre_activation_tests.py
+
+# Or with root privileges for complete testing
+sudo python3 tests/pre_activation_tests.py
+```
+
+The test suite will check:
+- ✓ Configuration settings match requirements
+- ✓ All system dependencies installed
+- ✓ Python packages available
+- ✓ Network interface exists
+- ✓ Permissions correctly set
+- ✓ File structure complete
+
+**Expected output when ready:**
+```
+✓ PASS: PCAP_SNAPLEN correct - Set to 12 bytes (96 bits) as required
+✓ PASS: PCAP_ROTATION_INTERVAL correct - Set to 60 seconds as required
+✓ PASS: hostapd installed - Access Point management
+...
+✓ ALL TESTS PASSED - System is ready for activation
+```
+
+**Fix any failures before proceeding.** See `tests/README.md` for troubleshooting.
+
+### 8. Configure Firewall (if enabled)
 
 ```bash
 # Allow Flask web interface
@@ -110,7 +141,7 @@ sudo ufw allow 5000/tcp
 sudo ufw disable
 ```
 
-### 8. Stop Conflicting Services
+### 9. Stop Conflicting Services
 
 ```bash
 # Stop and disable NetworkManager for the AP interface
